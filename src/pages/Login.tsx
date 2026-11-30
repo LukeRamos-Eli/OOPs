@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 
-// The photo fades into the dark background as it goes left
-const fade = 'linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 22%, #000 55%)'
+// The photo fades into the cream background as it goes left (alpha mask, same technique as before)
+const fade = 'linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 24%, rgba(0,0,0,.9) 58%, #000 100%)'
+// Soft navy tint (top/bottom) so the photo sits in the KaPOS palette
 const shade =
-  'linear-gradient(180deg, rgba(38,40,54,.55) 0%, rgba(38,40,54,0) 30%, rgba(38,40,54,0) 68%, rgba(38,40,54,.65) 100%)'
+  'linear-gradient(180deg, rgba(6,40,73,.28) 0%, rgba(6,40,73,0) 32%, rgba(6,40,73,0) 66%, rgba(6,40,73,.34) 100%)'
+// Cream wash across the photo, strongest where it meets the form
+const wash = 'linear-gradient(90deg, rgba(255,248,237,.55) 0%, rgba(255,248,237,.12) 38%, rgba(255,248,237,0) 70%)'
 
 const fieldBox =
-  'group relative flex h-15 flex-col justify-center rounded-2xl border-2 border-transparent bg-[#373947] px-5 pr-14 focus-within:border-brand focus-within:shadow-[0_0_0_4px_rgba(255,118,33,0.18)]'
-const fieldLabel = 'text-xs leading-none text-[#a5a8b8] group-focus-within:text-[#ff8a4c]'
+  'group relative flex h-15 flex-col justify-center rounded-2xl border-2 border-transparent bg-white px-5 pr-14 shadow-[0_2px_10px_rgba(6,40,73,0.08)] transition-shadow hover:shadow-[0_2px_14px_rgba(6,40,73,0.14)] focus-within:border-[#FFB52E] focus-within:shadow-[0_0_0_4px_rgba(255,181,46,0.28)]'
+const fieldLabel = 'text-xs leading-none text-[#102C4A]/60 group-focus-within:text-[#062849]'
 const fieldInput =
-  'login-input mt-1 w-full bg-transparent text-[15px] font-semibold text-white outline-none placeholder:text-[#8d90a1]'
+  'login-input mt-1 w-full bg-transparent text-[15px] font-semibold text-[#102C4A] outline-none placeholder:text-[#102C4A]/40'
 
 type LoginProps = {
   onRequestStart: () => void
@@ -62,45 +65,59 @@ export default function Login({ onRequestStart, onRequestFailed, onSuccessAnimat
   }
 
   return (
-    <div className="min-h-screen bg-[#262836]">
-      <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#262836] text-white">
-        {/* Photo, right side only */}
+    <div className="min-h-screen bg-[#FFF8ED]">
+      <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#FFF8ED] text-[#102C4A]">
+        {/* Photo, right side only. The mask lives on this static wrapper; only the inner track moves. */}
         <div
           aria-hidden="true"
-          className="absolute inset-y-0 right-0 hidden w-[63%] lg:block"
+          className="absolute inset-y-0 right-0 hidden w-[63%] overflow-hidden lg:block"
           style={{ WebkitMaskImage: fade, maskImage: fade }}
         >
-          <img
-            src="/login-food.jpg"
-            alt=""
-            className="h-full w-full object-cover object-right brightness-[0.62] saturate-90"
-          />
+          {/*
+            Four tiles: photo, mirrored photo, photo, mirrored photo. Mirrored neighbours
+            share the same edge pixels, so there is no visible seam. The track slides one
+            full period (two tiles = 50%) left to right, then restarts on an identical frame.
+          */}
+          <div className="kapos-track flex h-full w-[400%]">
+            {[false, true, false, true].map((flipped, i) => (
+              <img
+                key={i}
+                src="/login-food.jpg"
+                alt=""
+                className={`h-full w-1/4 flex-none object-cover object-center saturate-[0.95] ${flipped ? '-scale-x-100' : ''}`}
+              />
+            ))}
+          </div>
           <div className="absolute inset-0" style={{ background: shade }} />
+          <div className="absolute inset-0" style={{ background: wash }} />
         </div>
 
         {/* Top bar */}
         <header className="relative z-10 flex items-center gap-11 px-6 pt-8 sm:px-12 sm:pt-11 lg:px-16">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-lg font-extrabold text-navy">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFB52E] text-lg font-extrabold text-[#062849] shadow-[0_4px_12px_rgba(255,181,46,0.4)]">
               K
             </span>
-            <b className="text-lg">
-              KaPOS<span className="text-brand">.</span>
+            <b className="text-lg text-[#062849]">
+              KaPOS<span className="text-[#FFA52B]">.</span>
             </b>
           </div>
-          <span className="hidden font-semibold text-[#b4b7c6] sm:inline">Home</span>
-          <span className="hidden font-semibold text-[#b4b7c6] sm:inline">Help</span>
+          <span className="hidden font-semibold text-[#062849]/70 transition-colors hover:text-[#062849] sm:inline">Home</span>
+          <span className="hidden font-semibold text-[#062849]/70 transition-colors hover:text-[#062849] sm:inline">Help</span>
         </header>
 
         {/* Form */}
         <main className="relative z-10 flex flex-1 items-center px-6 pb-28 pt-10 sm:px-12 lg:pl-28">
           <form onSubmit={handleSubmit} className="w-full max-w-[30rem]">
-            <p className="text-xs font-bold tracking-[0.12em] text-[#b4b7c6]">WELCOME BACK</p>
-            <h1 className="mb-3.5 mt-3 text-5xl font-extrabold leading-[1.1] sm:text-6xl">
-              Log in<span className="text-brand">.</span>
+            <p className="text-xs font-bold tracking-[0.12em] text-[#062849]/60">WELCOME BACK</p>
+            <h1 className="mb-3.5 mt-3 text-5xl font-extrabold leading-[1.1] text-[#062849] sm:text-6xl">
+              Log in<span className="text-[#FFB52E]">.</span>
             </h1>
-            <p className="text-[15px] text-[#b4b7c6]">
-              Need an account? <span className="font-semibold text-[#ff8a4c]">Ask your manager.</span>
+            <p className="text-[15px] text-[#102C4A]/75">
+              Need an account?{' '}
+              <span className="font-bold text-[#062849] underline decoration-[#FFB52E] decoration-2 underline-offset-4">
+                Ask your manager.
+              </span>
             </p>
 
             <div className="mt-9 flex flex-col gap-4">
@@ -138,14 +155,14 @@ export default function Login({ onRequestStart, onRequestFailed, onSuccessAnimat
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl transition-all hover:bg-white/10 active:bg-white/20 active:scale-95"
+                  className="absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl transition-all hover:bg-[#E6EFF7] active:scale-95 active:bg-[#d3e2f0]"
                 >
                   <svg
                     width="20"
                     height="20"
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke="#c9ccd6"
+                    stroke="#062849"
                     strokeWidth="2"
                     aria-hidden="true"
                   >
@@ -157,13 +174,13 @@ export default function Login({ onRequestStart, onRequestFailed, onSuccessAnimat
               </div>
             </div>
 
-            <label className="mt-5 flex w-fit items-center gap-2.5 text-[15px] text-[#b4b7c6]">
-              <input type="checkbox" className="h-5 w-5 accent-brand" />
+            <label className="mt-5 flex w-fit items-center gap-2.5 text-[15px] text-[#102C4A]/80">
+              <input type="checkbox" className="h-5 w-5 accent-[#062849]" />
               Remember me
             </label>
 
             {error && (
-              <p role="alert" className="mt-4 text-sm text-[#ff8a8a]">
+              <p role="alert" className="mt-4 text-sm font-medium text-[#b42318]">
                 {error}
               </p>
             )}
@@ -172,12 +189,12 @@ export default function Login({ onRequestStart, onRequestFailed, onSuccessAnimat
               type="submit"
               disabled={phase !== 'idle'}
               aria-busy={phase === 'loading'}
-              className="relative mt-7 flex h-14 w-full items-center justify-center overflow-hidden rounded-full bg-brand text-base font-extrabold text-navy shadow-[0_10px_30px_rgba(255,118,33,0.4)] transition-all hover:brightness-110 active:brightness-90 active:scale-[0.97] disabled:opacity-60"
+              className="relative mt-7 flex h-14 w-full items-center justify-center overflow-hidden rounded-full bg-[#FFB52E] text-base font-extrabold text-[#062849] shadow-[0_10px_30px_rgba(255,165,43,0.4)] transition-all hover:bg-[#FFA52B] active:brightness-95 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#062849] disabled:opacity-60"
             >
               {phase === 'idle' && <span className="login-button-label">Log in</span>}
               {phase === 'loading' && (
                 <span aria-hidden="true" className="login-button-state">
-                  <span className="login-spinner h-5 w-5 rounded-full border-[3px] border-navy/20 border-t-navy" />
+                  <span className="login-spinner h-5 w-5 rounded-full border-[3px] border-[#062849]/20 border-t-[#062849]" />
                 </span>
               )}
               {phase === 'success' && (

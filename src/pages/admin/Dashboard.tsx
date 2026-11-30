@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Layout from '../../components/Layout'
-import RefreshButton from '../../components/RefreshButton'
-import StateMessage from '../../components/StateMessage'
-import { CardSkeleton, LoadingStatus, Skeleton } from '../../components/Skeleton'
 import { supabase } from '../../lib/supabase'
 import { peso } from '../../lib/format'
 
@@ -32,7 +29,13 @@ const ranges: { id: Range; label: string; sub: string }[] = [
 
 const TZ = 'Asia/Manila'
 const DAY = 86_400_000
-const card = 'rounded-[20px] bg-white shadow-[0_4px_24px_rgba(20,20,31,0.06)]'
+const card = 'rounded-[20px] bg-white shadow-[0_4px_24px_rgba(6,40,73,0.08)]'
+
+// Chart colors (KaPOS palette)
+const CHART_LINE = '#ffb52e' // Golden Yellow
+const CHART_MUTED = '#5a6b7f'
+const TOOLTIP_BG = '#062849' // Deep Navy
+const TOOLTIP_SUB = '#e6eff7' // Light Blue
 
 const partsFmt = new Intl.DateTimeFormat('en-CA', {
   timeZone: TZ,
@@ -160,21 +163,21 @@ function Chart({ buckets }: { buckets: Bucket[] }) {
       >
         <defs>
           <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#ff7621" stopOpacity="0.25" />
-            <stop offset="1" stopColor="#ff7621" stopOpacity="0" />
+            <stop offset="0" stopColor={CHART_LINE} stopOpacity="0.3" />
+            <stop offset="1" stopColor={CHART_LINE} stopOpacity="0" />
           </linearGradient>
         </defs>
         <path d={`${line}L${x(n - 1)} 220L${x(0)} 220Z`} fill="url(#rev)" />
         <path
           d={line}
           fill="none"
-          stroke="#ff7621"
+          stroke={CHART_LINE}
           strokeWidth="3"
           strokeLinejoin="round"
           strokeLinecap="round"
         />
         {max === 0 && (
-          <text x="310" y="110" textAnchor="middle" fill="#5e6270" fontSize="14">
+          <text x="310" y="110" textAnchor="middle" fill={CHART_MUTED} fontSize="14">
             No sales in this period
           </text>
         )}
@@ -185,20 +188,20 @@ function Chart({ buckets }: { buckets: Bucket[] }) {
         ))}
         {hover !== null && h && (
           <>
-            <line x1={x(hover)} y1={y(h.value)} x2={x(hover)} y2="220" stroke="#ff7621" strokeDasharray="4 4" />
-            <circle cx={x(hover)} cy={y(h.value)} r="6" fill="#fff" stroke="#ff7621" strokeWidth="3" />
+            <line x1={x(hover)} y1={y(h.value)} x2={x(hover)} y2="220" stroke={CHART_LINE} strokeDasharray="4 4" />
+            <circle cx={x(hover)} cy={y(h.value)} r="6" fill="#fff" stroke={CHART_LINE} strokeWidth="3" />
             <rect
               x={Math.min(Math.max(x(hover) - 55, 0), 510)}
               y={Math.max(y(h.value) - 56, 2)}
               width="110"
               height="42"
               rx="8"
-              fill="#14141f"
+              fill={TOOLTIP_BG}
             />
             <text
               x={Math.min(Math.max(x(hover), 55), 565)}
               y={Math.max(y(h.value) - 56, 2) + 16}
-              fill="#c9ccd6"
+              fill={TOOLTIP_SUB}
               fontSize="11"
               textAnchor="middle"
             >
@@ -230,39 +233,12 @@ export default function Dashboard() {
   const [range, setRange] = useState<Range>('today')
   const [tick, setTick] = useState(0)
   const [data, setData] = useState<Data | null>(null)
-  const [refreshing, setRefreshing] = useState(false)
-  const [requestError, setRequestError] = useState('')
 
   useEffect(() => {
     let cancelled = false
-    fetchDashboard(range)
-      .then((d) => {
-        if (!cancelled) {
-          if (d.error) {
-            setRequestError('Dashboard data could not be refreshed. Showing previous data when available.')
-            setData((current) => current?.range === range ? current : d)
-          } else {
-            setRequestError('')
-            setData(d)
-          }
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setRequestError('Dashboard data could not be refreshed. Showing previous data when available.')
-          setData((current) => current?.range === range ? current : {
-              range,
-              orders: [],
-              items: [],
-              low: [],
-              buckets: [],
-              error: 'Dashboard data could not be loaded.',
-            })
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setRefreshing(false)
-      })
+    fetchDashboard(range).then((d) => {
+      if (!cancelled) setData(d)
+    })
     return () => {
       cancelled = true
     }
@@ -289,63 +265,53 @@ export default function Dashboard() {
 
   const low = data?.low ?? []
   const cards = [
-    { label: 'Total sales', value: ready && !data?.error ? peso(stats.sales) : '—' },
-    { label: 'Transactions', value: ready && !data?.error ? String(stats.count) : '—' },
-    { label: 'Best seller', value: ready && !data?.error ? (stats.best[0]?.[0] ?? '—') : '—' },
-    { label: 'Low-stock items', value: ready && !data?.error ? String(low.length) : '—' },
+    { label: 'Total sales', value: ready ? peso(stats.sales) : '—' },
+    { label: 'Transactions', value: ready ? String(stats.count) : '—' },
+    { label: 'Best seller', value: ready ? (stats.best[0]?.[0] ?? '—') : '—' },
+    { label: 'Low-stock items', value: ready ? String(low.length) : '—' },
   ]
 
   return (
     <Layout>
-      <div className="flex min-h-full flex-col gap-5 p-4 sm:p-6 lg:p-8">
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-h-full flex-col gap-5 p-8">
+        <header className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-extrabold">Dashboard</h1>
             <p className="mt-1 text-muted">{ranges.find((r) => r.id === range)?.sub}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             {ranges.map((r) => (
               <button
                 key={r.id}
                 type="button"
-                onClick={() => {
-                  setRefreshing(false)
-                  setRequestError('')
-                  setRange(r.id)
-                }}
-                className={`h-11 rounded-full border px-4 text-sm font-semibold transition-all active:scale-[0.96] sm:px-5 ${
-                  range === r.id ? 'border-brand bg-brand text-navy' : 'border-[#d9dee7] bg-white hover:bg-[#f0f2f5]'
+                onClick={() => setRange(r.id)}
+                className={`h-11 rounded-full border px-5 text-sm font-semibold ${
+                  range === r.id ? 'border-brand bg-brand text-navy' : 'border-field bg-white'
                 }`}
               >
                 {r.label}
               </button>
             ))}
-            <RefreshButton
-              refreshing={refreshing}
-              onClick={() => {
-                setRequestError('')
-                if (data?.error) setData(null)
-                setRefreshing(true)
-                setTick((t) => t + 1)
-              }}
-              className="ml-auto sm:ml-2"
-            />
+            <button
+              type="button"
+              onClick={() => setTick((t) => t + 1)}
+              className="ml-2 text-xs font-bold tracking-wider text-brand-dark"
+            >
+              REFRESH
+            </button>
           </div>
         </header>
 
-        {ready && (requestError || data?.error) && (
+        {data?.error && (
           <p role="alert" className="text-sm text-red-700">
-            {requestError || 'Dashboard data could not be loaded. Please refresh and try again.'}
+            {data.error}
           </p>
         )}
-        {!ready && <LoadingStatus label="Loading dashboard data…" />}
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {!ready
-            ? cards.map((c) => <CardSkeleton key={c.label} />)
-            : cards.map((c) => (
-            <div key={c.label} className={`${card} content-enter p-4 sm:p-5`}>
-              <div className="truncate text-2xl font-extrabold leading-tight sm:text-[34px]">{c.value}</div>
+        <div className="grid grid-cols-4 gap-4">
+          {cards.map((c) => (
+            <div key={c.label} className={`${card} p-5`}>
+              <div className="truncate text-[34px] font-extrabold leading-tight">{c.value}</div>
               <div className="mt-2 text-xs font-bold uppercase tracking-widest text-muted">
                 {c.label}
               </div>
@@ -353,46 +319,26 @@ export default function Dashboard() {
           ))}
         </div>
 
-        <div className="grid flex-1 grid-cols-1 gap-5 lg:grid-cols-[1.7fr_1fr]">
+        <div className="grid flex-1 grid-cols-[1.7fr_1fr] gap-5">
           <div className={`${card} flex flex-col p-6`}>
             <div className="text-muted">Total revenue</div>
             <b className="text-2xl">{ready ? peso(stats.sales) : '—'}</b>
-            {!ready ? (
-              <div className="mt-6 space-y-4">
-                <Skeleton className="h-52 w-full" />
-                <Skeleton className="h-3 w-full" />
-              </div>
-            ) : data?.error ? (
-              <StateMessage variant="error" title="Revenue is unavailable" description="Refresh the dashboard to try again." />
-            ) : data ? (
-              <div className="content-enter">
-                {data.buckets.length === 0
-                  ? <StateMessage title="No sales yet" description="Sales will appear here once an order is completed." />
-                  : <Chart key={range} buckets={data.buckets} />}
-              </div>
-            ) : null}
+            {ready && data ? <Chart key={range} buckets={data.buckets} /> : <p className="mt-6 text-muted">Loading…</p>}
           </div>
 
           <div className="flex flex-col gap-5">
             <div className={`${card} p-6`}>
               <b className="text-base">Best sellers</b>
-              {!ready ? (
-                <div className="mt-5 space-y-4">
-                  <Skeleton className="h-5 w-3/4" />
-                  <Skeleton className="h-5 w-2/3" />
-                  <Skeleton className="h-5 w-1/2" />
-                </div>
-              ) : data?.error ? (
-                <p className="mt-4 text-muted">Best sellers could not be loaded.</p>
-              ) : stats.best.length === 0 ? (
+              {ready && stats.best.length === 0 && (
                 <p className="mt-4 text-muted">No sales in this period yet.</p>
-              ) : stats.best.map(([name, s]) => (
+              )}
+              {stats.best.map(([name, s]) => (
                 <div key={name} className="mt-5 flex items-center gap-3">
                   <div className="flex-1">
                     <b>{name}</b>
                     {s.category && (
                       <div className="mt-1">
-                        <span className="rounded-xl bg-peach px-3 py-1 text-xs font-bold text-[#b23b06]">
+                        <span className="rounded-xl bg-peach px-3 py-1 text-xs font-bold text-brand-dark">
                           {s.category}
                         </span>
                       </div>
@@ -410,20 +356,13 @@ export default function Dashboard() {
                   VIEW ALL
                 </Link>
               </div>
-              {!ready ? (
-                <div className="mt-5 space-y-4">
-                  <Skeleton className="h-5 w-3/4" />
-                  <Skeleton className="h-5 w-2/3" />
-                  <Skeleton className="h-5 w-1/2" />
-                </div>
-              ) : data?.error ? (
-                <p className="mt-4 text-muted">Stock information could not be loaded.</p>
-              ) : low.length === 0 ? (
+              {ready && low.length === 0 && (
                 <p className="mt-4 text-muted">Everything is above its minimum.</p>
-              ) : low.slice(0, 5).map((r) => (
+              )}
+              {low.slice(0, 5).map((r) => (
                 <div key={r.id} className="mt-4 flex items-center justify-between gap-3">
                   <b>{r.name}</b>
-                  <span className="rounded-xl bg-peach px-3 py-1 text-xs font-bold text-[#b23b06]">
+                  <span className="rounded-xl bg-peach px-3 py-1 text-xs font-bold text-brand-dark">
                     {r.stock_qty} / {r.min_stock} {r.unit}
                   </span>
                 </div>

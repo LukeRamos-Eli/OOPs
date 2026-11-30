@@ -3,19 +3,25 @@
 
 @theme {
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --color-navy: #14141f;
-  --color-brand: #ff7621;
-  --color-brand-dark: #c2410c;
-  --color-peach: #ffe9de;
-  --color-field: #f0f5fa;
-  --color-page: #f6f8fa;
-  --color-muted: #5e6270;
+
+  /* KaPOS palette (matches the dashboard) */
+  --color-navy: #062849;        /* Deep Navy: branding, sidebar, headings */
+  --color-brand: #ffb52e;       /* Golden Yellow: primary buttons, highlights */
+  --color-brand-dark: #9a5b00;  /* Dark amber: readable accent text on cream/white */
+  --color-peach: #ffefd0;       /* Light golden tint: selected / highlighted backgrounds */
+  --color-field: #e6eff7;       /* Light Blue: inputs, secondary backgrounds, borders */
+  --color-page: #fff8ed;        /* Warm Cream: main page background */
+  --color-muted: #5a6b7f;       /* Muted blue-gray: secondary text */
+
+  /* Extra tokens for the remaining pages */
+  --color-ink: #102c4a;         /* Dark Navy Text: main text and labels */
+  --color-brand-soft: #ffa52b;  /* Soft Orange: accents, hover states */
 }
 
 .skeleton {
   position: relative;
   overflow: hidden;
-  background-color: #e9edf2;
+  background-color: #e6eff7;
 }
 
 .skeleton::after {
@@ -42,12 +48,12 @@
 .refresh-button:hover:not(:disabled) {
   transform: translateY(-2px);
   background-color: #fff;
-  box-shadow: 0 6px 14px rgba(20, 20, 31, 0.12);
+  box-shadow: 0 6px 14px rgba(6, 40, 73, 0.14);
 }
 
 .refresh-button:active:not(:disabled) {
   transform: translateY(0);
-  box-shadow: 0 2px 6px rgba(20, 20, 31, 0.08);
+  box-shadow: 0 2px 6px rgba(6, 40, 73, 0.1);
 }
 
 .login-button-state {
@@ -74,6 +80,14 @@
 
 .modal-panel {
   animation: kapos-modal-enter 200ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+/* Login page: blended food background, horizontal-only seamless loop.
+   The track holds 4 tiles (photo, mirrored, photo, mirrored). Moving it one
+   full period (-50% -> 0) ends on a frame identical to the start. */
+.kapos-track {
+  animation: kapos-slide-right 90s linear infinite;
+  will-change: transform;
 }
 
 @keyframes kapos-shimmer {
@@ -126,6 +140,11 @@
   }
 }
 
+@keyframes kapos-slide-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skeleton::after,
   .loading-ring,
@@ -135,8 +154,13 @@
   .content-enter,
   .modal-backdrop,
   .modal-panel,
-  .refresh-button {
+  .refresh-button,
+  .kapos-track {
     animation: none !important;
+  }
+
+  .kapos-track {
+    transform: translate3d(-25%, 0, 0);
   }
 
   .refresh-button {
@@ -153,12 +177,12 @@
   }
 }
 
-/* Login page: keep the dark look when the browser autofills a field */
+/* Login page: keep the light look when the browser autofills a field */
 .login-input:-webkit-autofill,
 .login-input:-webkit-autofill:hover,
 .login-input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #fff;
-  caret-color: #fff;
-  box-shadow: 0 0 0 1000px #373947 inset;
+  -webkit-text-fill-color: #102c4a;
+  caret-color: #102c4a;
+  box-shadow: 0 0 0 1000px #ffffff inset;
   transition: background-color 9999s ease-in-out 0s;
 }
