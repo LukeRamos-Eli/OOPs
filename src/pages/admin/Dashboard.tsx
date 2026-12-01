@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Layout from '../../components/Layout'
+import RefreshButton from '../../components/RefreshButton'
 import { supabase } from '../../lib/supabase'
 import { peso } from '../../lib/format'
 
@@ -233,12 +234,17 @@ export default function Dashboard() {
   const [range, setRange] = useState<Range>('today')
   const [tick, setTick] = useState(0)
   const [data, setData] = useState<Data | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    fetchDashboard(range).then((d) => {
-      if (!cancelled) setData(d)
-    })
+    fetchDashboard(range)
+      .then((d) => {
+        if (!cancelled) setData(d)
+      })
+      .finally(() => {
+        if (!cancelled) setRefreshing(false)
+      })
     return () => {
       cancelled = true
     }
@@ -294,13 +300,14 @@ export default function Dashboard() {
                 {r.label}
               </button>
             ))}
-            <button
-              type="button"
-              onClick={() => setTick((t) => t + 1)}
-              className="ml-auto text-xs font-bold tracking-wider text-brand-dark transition-all hover:text-[#9a3412] active:text-[#7c2d12] active:scale-95 sm:ml-2"
-            >
-              REFRESH
-            </button>
+            <RefreshButton
+              refreshing={refreshing}
+              onClick={() => {
+                setRefreshing(true)
+                setTick((t) => t + 1)
+              }}
+              className="ml-auto sm:ml-2"
+            />
           </div>
         </header>
 

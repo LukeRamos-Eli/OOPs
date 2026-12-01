@@ -354,11 +354,11 @@ export default function Users() {
                       </span>
                     </td>
                     <td className="text-muted">{signedIn(s.last_sign_in_at)}</td>
-                    <td className="space-x-4 text-right">
+                    <td className="space-x-1 text-right">
                       <button
                         type="button"
                         onClick={() => openEdit(s)}
-                        className="text-xs font-bold tracking-wider text-brand-dark transition-colors hover:text-[#9a3412] active:text-[#7c2d12]"
+                        className="refresh-button inline-flex min-h-8 items-center justify-center rounded-full px-3 text-xs font-bold tracking-wider text-brand-dark hover:text-[#9a3412] active:text-[#7c2d12] focus-visible:outline-2 focus-visible:outline-brand"
                       >
                         EDIT
                       </button>
@@ -367,7 +367,7 @@ export default function Users() {
                           type="button"
                           onClick={() => toggleActive(s)}
                           disabled={busy}
-                          className="text-xs font-bold tracking-wider text-red-700 transition-colors hover:text-red-900 active:text-red-950"
+                          className="refresh-button inline-flex min-h-8 items-center justify-center rounded-full px-3 text-xs font-bold tracking-wider text-red-700 hover:text-red-900 active:text-red-950 focus-visible:outline-2 focus-visible:outline-red-700 disabled:opacity-50"
                         >
                           {s.active ? 'DEACTIVATE' : 'REACTIVATE'}
                         </button>

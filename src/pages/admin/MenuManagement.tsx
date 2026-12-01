@@ -429,12 +429,12 @@ export default function MenuManagement() {
                   {row.is_available ? 'Available' : 'Unavailable'}
                 </button>
                 <b className="w-20 text-right">{peso(Number(row.price))}</b>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => startEdit(row)}
                     disabled={pendingItemId === row.id}
-                    className="text-xs font-bold tracking-wider text-brand-dark transition-colors hover:text-[#9a3412] active:text-[#7c2d12]"
+                    className="refresh-button inline-flex min-h-8 items-center justify-center rounded-full px-3 text-xs font-bold tracking-wider text-brand-dark hover:text-[#9a3412] active:text-[#7c2d12] focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"
                   >
                     EDIT
                   </button>
@@ -442,7 +442,7 @@ export default function MenuManagement() {
                     type="button"
                     onClick={() => remove(row)}
                     disabled={pendingItemId === row.id}
-                    className="text-xs font-bold tracking-wider text-red-700 transition-colors hover:text-red-900 active:text-red-950"
+                    className="refresh-button inline-flex min-h-8 items-center justify-center rounded-full px-3 text-xs font-bold tracking-wider text-red-700 hover:text-red-900 active:text-red-950 focus-visible:outline-2 focus-visible:outline-red-700 disabled:opacity-50"
                   >
                     DELETE
                   </button>
@@ -460,7 +460,7 @@ export default function MenuManagement() {
             <button
               type="button"
               onClick={reset}
-              className="text-xs font-bold tracking-wider text-brand-dark transition-colors hover:text-[#9a3412] active:text-[#7c2d12]"
+              className="refresh-button inline-flex min-h-8 items-center justify-center rounded-full px-3 text-xs font-bold tracking-wider text-brand-dark hover:text-[#9a3412] active:text-[#7c2d12] focus-visible:outline-2 focus-visible:outline-brand"
             >
               RESET
             </button>
