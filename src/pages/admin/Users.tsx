@@ -294,7 +294,7 @@ export default function Users() {
               title="Staff accounts unavailable"
               description="We couldn't retrieve staff accounts. Please try again."
               action={
-                <button type="button" onClick={reload} className="text-sm font-bold text-brand-dark">
+                <button type="button" onClick={reload} className="text-sm font-bold text-brand-dark transition-colors hover:text-[#9a3412] active:text-[#7c2d12]">
                   Try again
                 </button>
               }

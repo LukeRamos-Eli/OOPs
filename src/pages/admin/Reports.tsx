@@ -195,7 +195,7 @@ export default function Reports() {
             type="button"
             onClick={exportCsv}
             disabled={!ready || !!report?.error}
-            className="h-12 w-full rounded-xl bg-brand px-7 text-sm font-extrabold uppercase tracking-wider text-navy transition-all hover:brightness-110 active:scale-[0.97] disabled:opacity-40 sm:h-13 sm:w-auto"
+            className="h-12 w-full rounded-xl bg-brand px-7 text-sm font-extrabold uppercase tracking-wider text-navy transition-all hover:brightness-110 active:brightness-90 active:scale-[0.97] disabled:opacity-40 sm:h-13 sm:w-auto"
           >
             Export CSV
           </button>
@@ -212,7 +212,9 @@ export default function Reports() {
                   setTo(p.to)
                 }}
                 className={`h-11 rounded-full border px-4 text-sm font-semibold transition-all active:scale-[0.96] sm:px-5 ${
-                  activePreset === p.id ? 'border-brand bg-brand text-navy' : 'border-[#d9dee7] bg-white hover:bg-[#f0f2f5]'
+                  activePreset === p.id
+                    ? 'border-brand bg-brand text-navy hover:brightness-105 active:brightness-95'
+                    : 'border-[#d9dee7] bg-white hover:bg-[#f0f2f5] active:bg-[#e3e7ee]'
                 }`}
               >
                 {p.label}

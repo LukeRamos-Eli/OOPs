@@ -196,7 +196,9 @@ export default function Transactions() {
                 type="button"
                 onClick={() => changeRange(p.from, p.to)}
                 className={`h-11 rounded-full border px-4 text-sm font-semibold transition-all active:scale-[0.95] sm:px-5 ${
-                  activePreset === p.id ? 'border-brand bg-brand text-navy' : 'border-[#d9dee7] bg-white hover:bg-[#f0f2f5] active:bg-[#e3e7ee]'
+                  activePreset === p.id
+                    ? 'border-brand bg-brand text-navy hover:brightness-105 active:brightness-95'
+                    : 'border-[#d9dee7] bg-white hover:bg-[#f0f2f5] active:bg-[#e3e7ee]'
                 }`}
               >
                 {p.label}
@@ -236,7 +238,7 @@ export default function Transactions() {
                   setStatus(s.id)
                   setLimit(100)
                 }}
-                className={`whitespace-nowrap py-3 font-semibold transition-colors ${
+                className={`whitespace-nowrap py-3 font-semibold transition-colors active:opacity-75 ${
                   status === s.id ? 'border-b-[3px] border-brand text-navy' : 'text-muted hover:text-navy'
                 }`}
               >

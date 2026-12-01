@@ -138,7 +138,7 @@ export default function Inventory() {
           <button
             type="button"
             onClick={openNew}
-            className="h-12 w-full rounded-xl bg-brand px-7 text-sm font-extrabold uppercase tracking-wider text-navy transition-all hover:brightness-110 active:scale-[0.97] sm:h-13 sm:w-auto"
+            className="h-12 w-full rounded-xl bg-brand px-7 text-sm font-extrabold uppercase tracking-wider text-navy transition-all hover:brightness-110 active:brightness-90 active:scale-[0.97] sm:h-13 sm:w-auto"
           >
             + Add ingredient
           </button>
@@ -201,19 +201,19 @@ export default function Inventory() {
                 />
               </div>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={save}
                 disabled={busy}
-                className="h-13 rounded-xl bg-brand px-7 text-sm font-extrabold uppercase tracking-wider text-navy disabled:opacity-60"
+                className="h-13 rounded-xl bg-brand px-7 text-sm font-extrabold uppercase tracking-wider text-navy transition-all hover:brightness-110 active:brightness-90 active:scale-[0.97] disabled:opacity-60"
               >
                 {busy ? 'Saving…' : 'Save'}
               </button>
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="h-13 rounded-xl border border-[#d9dee7] px-7 font-semibold"
+                className="h-13 rounded-xl border border-[#d9dee7] px-7 font-semibold transition-all hover:bg-[#f0f2f5] active:bg-[#e3e7ee] active:scale-[0.97]"
               >
                 Cancel
               </button>
@@ -243,7 +243,7 @@ export default function Inventory() {
               key={t}
               type="button"
               onClick={() => setTab(t)}
-              className={`whitespace-nowrap py-3 font-semibold transition-colors ${
+              className={`whitespace-nowrap py-3 font-semibold transition-colors active:opacity-75 ${
                 tab === t ? 'border-b-[3px] border-brand text-navy' : 'text-muted hover:text-navy'
               }`}
             >
@@ -271,7 +271,7 @@ export default function Inventory() {
               title="Inventory unavailable"
               description="We couldn't retrieve inventory. Please try again."
               action={
-                <button type="button" onClick={load} className="text-sm font-bold text-brand-dark">
+                <button type="button" onClick={load} className="text-sm font-bold text-brand-dark transition-colors hover:text-[#9a3412] active:text-[#7c2d12]">
                   Try again
                 </button>
               }
@@ -325,14 +325,14 @@ export default function Inventory() {
                         <button
                           type="button"
                           onClick={() => openEdit(r)}
-                          className="text-xs font-bold tracking-wider text-brand-dark"
+                          className="text-xs font-bold tracking-wider text-brand-dark transition-colors hover:text-[#9a3412] active:text-[#7c2d12]"
                         >
                           EDIT
                         </button>
                         <button
                           type="button"
                           onClick={() => remove(r)}
-                          className="text-xs font-bold tracking-wider text-red-700"
+                          className="text-xs font-bold tracking-wider text-red-700 transition-colors hover:text-red-900 active:text-red-950"
                         >
                           DELETE
                         </button>
