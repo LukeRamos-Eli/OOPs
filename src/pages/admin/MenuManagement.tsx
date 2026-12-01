@@ -332,7 +332,7 @@ export default function MenuManagement() {
                 el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
                 el?.focus()
               }}
-              className="h-12 w-full rounded-xl bg-brand px-7 text-sm font-extrabold uppercase tracking-wider text-navy transition-all hover:brightness-110 active:scale-[0.97] sm:h-13 sm:w-auto"
+              className="h-12 w-full rounded-xl bg-brand px-7 text-sm font-extrabold uppercase tracking-wider text-navy transition-all hover:brightness-110 active:brightness-90 active:scale-[0.97] sm:h-13 sm:w-auto"
             >
               + Add item
             </button>
@@ -344,7 +344,7 @@ export default function MenuManagement() {
                 key={c.id}
                 type="button"
                 onClick={() => setTab(c.id)}
-                className={`whitespace-nowrap py-3 font-semibold transition-colors ${
+                className={`whitespace-nowrap py-3 font-semibold transition-colors active:opacity-75 ${
                   tab === c.id ? 'border-b-[3px] border-brand text-navy' : 'text-muted hover:text-navy'
                 }`}
               >
@@ -377,7 +377,7 @@ export default function MenuManagement() {
                 title="Menu unavailable"
                 description="We couldn't retrieve menu items. Please try again."
                 action={
-                  <button type="button" onClick={load} className="text-sm font-bold text-brand-dark">
+                  <button type="button" onClick={load} className="text-sm font-bold text-brand-dark transition-colors hover:text-[#9a3412] active:text-[#7c2d12]">
                     Try again
                   </button>
                 }
@@ -422,7 +422,7 @@ export default function MenuManagement() {
                   onClick={() => toggleAvailable(row)}
                   disabled={pendingItemId === row.id}
                   aria-label={`Toggle availability of ${row.name}`}
-                  className={`rounded-xl px-3 py-1 text-xs font-bold transition-all active:scale-95 ${
+                  className={`rounded-xl px-3 py-1 text-xs font-bold transition-all hover:brightness-95 active:brightness-90 active:scale-95 ${
                     row.is_available ? 'bg-[#e3f5ea] text-[#17663a]' : 'bg-[#e7eaf0] text-[#3f4350]'
                   }`}
                 >
@@ -434,7 +434,7 @@ export default function MenuManagement() {
                     type="button"
                     onClick={() => startEdit(row)}
                     disabled={pendingItemId === row.id}
-                    className="text-xs font-bold tracking-wider text-brand-dark transition-colors hover:text-[#9a3412]"
+                    className="text-xs font-bold tracking-wider text-brand-dark transition-colors hover:text-[#9a3412] active:text-[#7c2d12]"
                   >
                     EDIT
                   </button>
@@ -442,7 +442,7 @@ export default function MenuManagement() {
                     type="button"
                     onClick={() => remove(row)}
                     disabled={pendingItemId === row.id}
-                    className="text-xs font-bold tracking-wider text-red-700 transition-colors hover:text-red-900"
+                    className="text-xs font-bold tracking-wider text-red-700 transition-colors hover:text-red-900 active:text-red-950"
                   >
                     DELETE
                   </button>
@@ -460,7 +460,7 @@ export default function MenuManagement() {
             <button
               type="button"
               onClick={reset}
-              className="text-xs font-bold tracking-wider text-brand-dark"
+              className="text-xs font-bold tracking-wider text-brand-dark transition-colors hover:text-[#9a3412] active:text-[#7c2d12]"
             >
               RESET
             </button>
@@ -490,7 +490,7 @@ export default function MenuManagement() {
               <div className="flex flex-col items-start gap-2">
                 <label
                   htmlFor="photo"
-                  className="cursor-pointer rounded-full border border-[#d9dee7] px-4 py-2 text-sm font-semibold"
+                  className="cursor-pointer rounded-full border border-[#d9dee7] px-4 py-2 text-sm font-semibold transition-all hover:bg-[#f0f2f5] active:bg-[#e3e7ee] active:scale-[0.97]"
                 >
                   {shownPhoto ? 'Change photo' : 'Add photo'}
                 </label>
@@ -509,7 +509,7 @@ export default function MenuManagement() {
                   <button
                     type="button"
                     onClick={dropPhoto}
-                    className="text-xs font-bold tracking-wider text-red-700"
+                    className="text-xs font-bold tracking-wider text-red-700 transition-colors hover:text-red-900 active:text-red-950"
                   >
                     REMOVE
                   </button>
@@ -566,13 +566,13 @@ export default function MenuManagement() {
                       type="button"
                       aria-pressed={selected}
                       onClick={() => toggleIngredient(ing.id)}
-                      className="flex w-16 flex-col items-center gap-1 text-[11px] text-muted"
+                      className="group flex w-16 flex-col items-center gap-1 text-[11px] text-muted transition-transform active:scale-95"
                     >
                       <span
-                        className={`flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-extrabold ${
+                        className={`flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-extrabold transition-colors ${
                           selected
-                            ? 'border-2 border-brand bg-peach text-[#b23b06]'
-                            : 'border border-[#d9dee7] bg-white text-muted'
+                            ? 'border-2 border-brand bg-peach text-[#b23b06] group-hover:brightness-95'
+                            : 'border border-[#d9dee7] bg-white text-muted group-hover:border-brand group-hover:text-navy'
                         }`}
                       >
                         {ing.name.slice(0, 2)}
@@ -640,7 +640,7 @@ export default function MenuManagement() {
             type="button"
             onClick={save}
             disabled={busy || recipeLoading}
-            className="h-13 rounded-xl bg-brand text-sm font-extrabold uppercase tracking-wider text-navy disabled:opacity-60"
+            className="h-13 rounded-xl bg-brand text-sm font-extrabold uppercase tracking-wider text-navy transition-all hover:brightness-110 active:brightness-90 active:scale-[0.97] disabled:opacity-60"
           >
             {busy ? 'Saving…' : recipeLoading ? 'Loading recipe…' : 'Save changes'}
           </button>

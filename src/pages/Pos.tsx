@@ -119,7 +119,9 @@ export default function Pos() {
                 type="button"
                 onClick={() => setActive(c.id)}
                 className={`h-11 shrink-0 rounded-full border px-5 text-sm font-semibold transition-all active:scale-[0.96] ${
-                  active === c.id ? 'border-brand bg-brand text-navy' : 'border-[#d9dee7] bg-white hover:bg-[#f0f2f5]'
+                  active === c.id
+                    ? 'border-brand bg-brand text-navy hover:brightness-105 active:brightness-95'
+                    : 'border-[#d9dee7] bg-white hover:bg-[#f0f2f5] active:bg-[#e3e7ee]'
                 }`}
               >
                 {c.name}
@@ -141,7 +143,9 @@ export default function Pos() {
                 disabled={!item.can_order}
                 onClick={() => warn(item, add(item))}
                 className={`${card} flex flex-col gap-2 p-4 text-left transition-all ${
-                  item.can_order ? 'hover:ring-2 hover:ring-brand active:scale-[0.98]' : 'opacity-60'
+                  item.can_order
+                    ? 'hover:shadow-[0_8px_28px_rgba(20,20,31,0.1)] hover:ring-2 hover:ring-brand active:bg-[#fafbfc] active:scale-[0.98]'
+                    : 'opacity-60'
                 }`}
               >
                 {item.image_path && (
@@ -196,14 +200,14 @@ export default function Pos() {
                   clear()
                   setNotice('')
                 }}
-                className="text-xs font-bold tracking-wider text-brand-dark transition-colors hover:text-[#9a3412]"
+                className="text-xs font-bold tracking-wider text-brand-dark transition-all hover:text-[#9a3412] active:text-[#7c2d12] active:scale-95"
               >
                 CLEAR
               </button>
               <button
                 type="button"
                 onClick={() => setCartOpen(false)}
-                className="rounded-lg border border-[#d9dee7] px-3 py-1.5 text-xs font-bold text-navy lg:hidden"
+                className="rounded-lg border border-[#d9dee7] px-3 py-1.5 text-xs font-bold text-navy transition-all hover:bg-[#f0f2f5] active:bg-[#e3e7ee] active:scale-95 lg:hidden"
               >
                 CLOSE
               </button>
@@ -217,7 +221,9 @@ export default function Pos() {
                 type="button"
                 onClick={() => setOrderType(value)}
                 className={`h-11 flex-1 rounded-full border text-sm font-semibold transition-all active:scale-[0.97] ${
-                  orderType === value ? 'border-brand bg-brand text-navy' : 'border-[#d9dee7] bg-white hover:bg-[#f0f2f5]'
+                  orderType === value
+                    ? 'border-brand bg-brand text-navy hover:brightness-105 active:brightness-95'
+                    : 'border-[#d9dee7] bg-white hover:bg-[#f0f2f5] active:bg-[#e3e7ee]'
                 }`}
               >
                 {label}
@@ -244,7 +250,7 @@ export default function Pos() {
                     type="button"
                     aria-label={`Decrease ${l.item.name}`}
                     onClick={() => setQty(l.item.id, l.qty - 1)}
-                    className="h-10 w-10 rounded-full bg-[#32343e] transition-colors hover:bg-[#454856] active:scale-95"
+                    className="h-10 w-10 rounded-full bg-[#32343e] transition-all hover:bg-[#454856] active:bg-[#575b6b] active:scale-95"
                   >
                     −
                   </button>
@@ -253,7 +259,7 @@ export default function Pos() {
                     type="button"
                     aria-label={`Increase ${l.item.name}`}
                     onClick={() => warn(l.item, setQty(l.item.id, l.qty + 1))}
-                    className="h-10 w-10 rounded-full bg-[#32343e] transition-colors hover:bg-[#454856] active:scale-95"
+                    className="h-10 w-10 rounded-full bg-[#32343e] transition-all hover:bg-[#454856] active:bg-[#575b6b] active:scale-95"
                   >
                     +
                   </button>
@@ -274,7 +280,7 @@ export default function Pos() {
                 setPayError('')
                 setShowPayment(true)
               }}
-              className="h-13 rounded-xl bg-brand text-sm font-extrabold uppercase tracking-wider text-navy transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-40"
+              className="h-13 rounded-xl bg-brand text-sm font-extrabold uppercase tracking-wider text-navy transition-all hover:brightness-110 active:brightness-90 active:scale-[0.98] disabled:opacity-40"
             >
               Charge
             </button>
@@ -292,7 +298,7 @@ export default function Pos() {
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="h-12 rounded-xl bg-brand px-6 text-sm font-extrabold uppercase tracking-wider text-navy transition-all hover:brightness-110 active:scale-[0.97]"
+          className="h-12 rounded-xl bg-brand px-6 text-sm font-extrabold uppercase tracking-wider text-navy transition-all hover:brightness-110 active:brightness-90 active:scale-[0.97]"
         >
           View order
         </button>

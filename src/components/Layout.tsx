@@ -28,7 +28,7 @@ const nav: { label: string; to: string; icon: LucideIcon; adminOnly?: boolean }[
 
 const base =
   'flex w-full items-center gap-4 rounded-2xl px-4 py-3.5 text-left text-[15px] font-semibold transition-all active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
-const on = 'bg-brand text-navy shadow-[0_6px_16px_rgba(255,181,46,0.25)]'
+const on = 'bg-brand text-navy shadow-[0_6px_16px_rgba(255,181,46,0.25)] hover:brightness-105 active:brightness-95'
 const off = 'text-white hover:bg-white/10 active:bg-white/15'
 
 const iconProps = { size: 22, strokeWidth: 2, 'aria-hidden': true, className: 'shrink-0' } as const
@@ -85,7 +85,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((o) => !o)}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 text-white transition-all hover:bg-white/10 active:scale-95"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 text-white transition-all hover:bg-white/10 active:bg-white/15 active:scale-95"
         >
           {menuOpen ? (
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -155,7 +155,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => supabase.auth.signOut()}
-            className="flex h-12 items-center justify-center gap-2.5 rounded-2xl border-2 border-[#2f5f9e] text-sm font-semibold text-white transition-all hover:bg-white/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="flex h-12 items-center justify-center gap-2.5 rounded-2xl border-2 border-[#2f5f9e] text-sm font-semibold text-white transition-all hover:bg-white/10 active:bg-white/15 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <LogOut size={18} strokeWidth={2} aria-hidden="true" />
             Log out
