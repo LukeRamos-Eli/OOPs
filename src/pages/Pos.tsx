@@ -200,7 +200,7 @@ export default function Pos() {
                   clear()
                   setNotice('')
                 }}
-                className="text-xs font-bold tracking-wider text-brand-dark transition-all hover:text-[#9a3412] active:text-[#7c2d12] active:scale-95"
+                className="refresh-button inline-flex min-h-8 items-center justify-center rounded-full px-3 text-xs font-bold tracking-wider text-brand-dark hover:text-[#9a3412] active:text-[#7c2d12] focus-visible:outline-2 focus-visible:outline-brand"
               >
                 CLEAR
               </button>
