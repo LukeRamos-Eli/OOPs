@@ -38,7 +38,7 @@ function SidebarDecor() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       {/* golden arc under the logo */}
-      <svg viewBox="0 0 232 110" preserveAspectRatio="none" className="absolute left-0 top-0 h-28 w-full">
+     <svg viewBox="0 0 232 110" preserveAspectRatio="none" className="absolute left-0 top-7 h-28 w-full">
         <path d="M-2 52 C60 96 170 96 234 10" fill="none" stroke="#FFB52E" strokeWidth="2" strokeLinecap="round" />
       </svg>
 
@@ -74,12 +74,9 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-page lg:h-screen lg:flex-row">
       <header className="sticky top-0 z-30 flex items-center justify-between bg-navy px-4 py-3 text-white shadow-md lg:hidden">
-        <div className="flex items-center gap-3 text-lg font-extrabold">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-navy">
-            K
-          </span>
-          KaPOS
-        </div>
+       <div className="flex items-center">
+  <img src="/kapos-logo-light.png" alt="KaPOS" className="block h-10 w-auto select-none sm:h-11" />
+</div>
         <button
           type="button"
           aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -114,13 +111,9 @@ export default function Layout({ children }: { children: ReactNode }) {
       >
         <SidebarDecor />
 
-        <div className="relative z-10 mx-2 mb-8 mt-2 flex items-center gap-3 text-2xl font-extrabold">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand text-xl text-navy">
-            K
-          </span>
-          KaPOS
-        </div>
-
+       <div className="relative z-10 mx-2 mb-8 flex">
+  <img src="/kapos-logo-light.png" alt="KaPOS" className="block h-auto w-36 select-none lg:w-32 xl:w-36" />
+</div>
         {links.map(({ label, to, icon: Icon }) =>
           to ? (
             <NavLink
