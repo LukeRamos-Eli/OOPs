@@ -94,13 +94,8 @@ export default function Login({ onRequestStart, onRequestFailed, onSuccessAnimat
 
         {/* Top bar */}
         <header className="relative z-10 flex items-center gap-11 px-6 pt-8 sm:px-12 sm:pt-11 lg:px-16">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFB52E] text-lg font-extrabold text-[#062849] shadow-[0_4px_12px_rgba(255,181,46,0.4)]">
-              K
-            </span>
-            <b className="text-lg text-[#062849]">
-              KaPOS<span className="text-[#FFA52B]">.</span>
-            </b>
+          <div className="flex items-center">
+          <img src="/kapos-logo.png" alt="KaPOS" className="h-auto w-32 select-none sm:w-36 lg:w-44 xl:w-52 2xl:w-56" />
           </div>
           <span className="hidden font-semibold text-[#062849]/70 transition-colors hover:text-[#062849] sm:inline">Home</span>
           <span className="hidden font-semibold text-[#062849]/70 transition-colors hover:text-[#062849] sm:inline">Help</span>
