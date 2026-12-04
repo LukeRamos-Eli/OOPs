@@ -23,6 +23,7 @@ export default function Inventory() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const hasLoadedSuccessfully = useRef(false)
@@ -122,8 +123,10 @@ export default function Inventory() {
   }
 
   const low = rows.filter((r) => r.stock_qty <= r.min_stock)
-  const visible =
+  const byTab =
     tab === 'All' ? rows : tab === 'Low stock' ? low : rows.filter((r) => r.stock_qty > r.min_stock)
+  const query = search.trim().toLowerCase()
+  const visible = query ? byTab.filter((r) => r.name.toLowerCase().includes(query)) : byTab
 
   return (
     <Layout>
@@ -237,19 +240,29 @@ export default function Inventory() {
           </div>
         )}
 
-        <div className="flex gap-6 overflow-x-auto border-b border-[#e3e7ee] sm:gap-8">
-          {tabs.map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              className={`whitespace-nowrap py-3 font-semibold transition-colors active:opacity-75 ${
-                tab === t ? 'border-b-[3px] border-brand text-navy' : 'text-muted hover:text-navy'
-              }`}
-            >
-              {t}
-            </button>
-          ))}
+        <div className="flex flex-col gap-2 border-b border-[#e3e7ee] sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+          <div className="flex gap-6 overflow-x-auto sm:gap-8">
+            {tabs.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTab(t)}
+                className={`whitespace-nowrap py-3 font-semibold ${
+                  tab === t ? 'border-b-[3px] border-brand text-navy' : 'text-muted'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <input
+            type="search"
+            aria-label="Search ingredients"
+            placeholder="Search ingredients"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className={`${field} mb-2 sm:w-64`}
+          />
         </div>
 
         <div className={`${card} p-4 sm:p-6`}>
@@ -278,11 +291,19 @@ export default function Inventory() {
             />
           ) : visible.length === 0 ? (
             <StateMessage
-              title={rows.length === 0 ? 'No ingredients yet' : 'No ingredients in this filter'}
+              title={
+                rows.length === 0
+                  ? 'No ingredients yet'
+                  : query
+                    ? 'No matching ingredients'
+                    : 'No ingredients in this filter'
+              }
               description={
                 rows.length === 0
                   ? 'Add an ingredient to start tracking stock.'
-                  : 'Choose another stock filter to see more ingredients.'
+                  : query
+                    ? `Nothing matches “${search.trim()}”. Try a different name.`
+                    : 'Choose another stock filter to see more ingredients.'
               }
             />
           ) : (
