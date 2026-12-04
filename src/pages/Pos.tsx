@@ -4,6 +4,7 @@ import PaymentModal from '../components/pos/PaymentModal'
 import Receipt from '../components/pos/Receipt'
 import { useMenu } from '../hooks/useMenu'
 import { useCart } from '../hooks/useCart'
+import { LoadingStatus, ProductGridSkeleton } from '../components/Skeleton'
 import { supabase } from '../lib/supabase'
 import { peso } from '../lib/format'
 import { imageUrl } from '../lib/images'
@@ -129,14 +130,17 @@ export default function Pos() {
             ))}
           </div>
 
-          {loading && <p className="text-muted">Loading menu…</p>}
+          {loading && <LoadingStatus label="Loading menu…" />}
           {error && <p role="alert" className="text-red-700">{error}</p>}
           {!loading && !error && items.length === 0 && (
             <p className="text-muted">No menu items yet. An admin can add them under Menu.</p>
           )}
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
-            {visible.map((item) => (
+          <div
+            aria-busy={loading}
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3"
+          >
+            {loading ? <ProductGridSkeleton count={6} /> : visible.map((item) => (
               <button
                 key={item.id}
                 type="button"

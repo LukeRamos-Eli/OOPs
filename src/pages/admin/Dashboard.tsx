@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Layout from '../../components/Layout'
 import RefreshButton from '../../components/RefreshButton'
+import { CardSkeleton, LoadingStatus, Skeleton } from '../../components/Skeleton'
 import { supabase } from '../../lib/supabase'
 import { peso } from '../../lib/format'
 
@@ -279,7 +280,10 @@ export default function Dashboard() {
 
   return (
     <Layout>
-      <div className="flex min-h-full flex-col gap-5 p-4 sm:p-6 lg:p-8">
+      <div
+        aria-busy={!ready}
+        className="flex min-h-full flex-col gap-5 p-4 sm:p-6 lg:p-8"
+      >
         <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-extrabold">Dashboard</h1>
@@ -316,28 +320,51 @@ export default function Dashboard() {
             {data.error}
           </p>
         )}
+        {!ready && <LoadingStatus label="Loading dashboard…" />}
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {cards.map((c) => (
-            <div key={c.label} className={`${card} p-4 sm:p-5`}>
-              <div className="truncate text-2xl font-extrabold leading-tight sm:text-[34px]">{c.value}</div>
-              <div className="mt-2 text-xs font-bold uppercase tracking-widest text-muted">
-                {c.label}
+          {!ready ? (
+            cards.map((c) => <CardSkeleton key={c.label} />)
+          ) : (
+            cards.map((c) => (
+              <div key={c.label} className={`${card} p-4 sm:p-5`}>
+                <div className="truncate text-2xl font-extrabold leading-tight sm:text-[34px]">{c.value}</div>
+                <div className="mt-2 text-xs font-bold uppercase tracking-widest text-muted">
+                  {c.label}
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
 
         <div className="grid flex-1 grid-cols-1 gap-5 lg:grid-cols-[1.7fr_1fr]">
           <div className={`${card} flex flex-col p-6`}>
             <div className="text-muted">Total revenue</div>
-            <b className="text-2xl">{ready ? peso(stats.sales) : '—'}</b>
-            {ready && data ? <Chart key={range} buckets={data.buckets} /> : <p className="mt-6 text-muted">Loading…</p>}
+            {ready ? <b className="text-2xl">{peso(stats.sales)}</b> : <Skeleton className="mt-2 h-8 w-40" />}
+            {ready && data ? (
+              <Chart key={range} buckets={data.buckets} />
+            ) : (
+              <div aria-hidden="true" className="mt-6 flex h-52 items-end justify-between gap-3">
+                {['h-1/3', 'h-2/3', 'h-1/2', 'h-4/5', 'h-2/5', 'h-3/4', 'h-1/2'].map(
+                  (height, index) => <Skeleton key={index} className={`${height} flex-1`} />
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col gap-5">
             <div className={`${card} p-6`}>
               <b className="text-base">Best sellers</b>
+              {!ready && (
+                <div aria-hidden="true" className="mt-5 space-y-5">
+                  {[0, 1, 2].map((row) => (
+                    <div key={row} className="flex items-center justify-between gap-3">
+                      <Skeleton className="h-4 w-2/3" />
+                      <Skeleton className="h-4 w-16" />
+                    </div>
+                  ))}
+                </div>
+              )}
               {ready && stats.best.length === 0 && (
                 <p className="mt-4 text-muted">No sales in this period yet.</p>
               )}
@@ -365,6 +392,16 @@ export default function Dashboard() {
                   VIEW ALL
                 </Link>
               </div>
+              {!ready && (
+                <div aria-hidden="true" className="mt-4 space-y-4">
+                  {[0, 1, 2, 3].map((row) => (
+                    <div key={row} className="flex items-center justify-between gap-3">
+                      <Skeleton className="h-4 w-1/2" />
+                      <Skeleton className="h-6 w-24" />
+                    </div>
+                  ))}
+                </div>
+              )}
               {ready && low.length === 0 && (
                 <p className="mt-4 text-muted">Everything is above its minimum.</p>
               )}
