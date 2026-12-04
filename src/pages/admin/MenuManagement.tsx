@@ -49,6 +49,7 @@ export default function MenuManagement() {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [currentPath, setCurrentPath] = useState<string | null>(null)
   const [removePhoto, setRemovePhoto] = useState(false)
+  const [ingSearch, setIngSearch] = useState('')
 
   const load = useCallback(async () => {
     const request = ++requestId.current
@@ -109,6 +110,7 @@ export default function MenuManagement() {
     setPhotoPreview(null)
     setCurrentPath(null)
     setRemovePhoto(false)
+    setIngSearch('')
     setError('')
     setRecipeLoading(false)
   }
@@ -116,6 +118,7 @@ export default function MenuManagement() {
   async function startEdit(row: Row) {
     setError('')
     setEditingId(row.id)
+    setIngSearch('')
     if (photoPreview) URL.revokeObjectURL(photoPreview)
     setCurrentPath(row.image_path)
     setPhoto(null)
@@ -314,6 +317,10 @@ export default function MenuManagement() {
 
   const visible = tab === 'all' ? rows : rows.filter((r) => r.category_id === tab)
   const shownPhoto = photoPreview ?? (removePhoto ? null : imageUrl(currentPath))
+  const ingQuery = ingSearch.trim().toLowerCase()
+  const shownIngredients = ingQuery
+    ? ingredients.filter((i) => i.name.toLowerCase().includes(ingQuery))
+    : ingredients
 
   return (
     <Layout>
@@ -557,31 +564,49 @@ export default function MenuManagement() {
             ) : ingredients.length === 0 ? (
               <p className="text-sm text-muted">Add ingredients in Inventory first.</p>
             ) : (
-              <div className="flex flex-wrap gap-3">
-                {ingredients.map((ing) => {
-                  const selected = ing.id in recipe
-                  return (
-                    <button
-                      key={ing.id}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => toggleIngredient(ing.id)}
-                      className="group flex w-16 flex-col items-center gap-1 text-[11px] text-muted transition-transform active:scale-95"
-                    >
-                      <span
-                        className={`flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-extrabold transition-colors ${
-                          selected
-                            ? 'border-2 border-brand bg-peach text-[#b23b06] group-hover:brightness-95'
-                            : 'border border-[#d9dee7] bg-white text-muted group-hover:border-brand group-hover:text-navy'
-                        }`}
-                      >
-                        {ing.name.slice(0, 2)}
-                      </span>
-                      <span className="w-full truncate text-center">{ing.name}</span>
-                    </button>
-                  )
-                })}
-              </div>
+              <>
+                <input
+                  type="search"
+                  aria-label="Search ingredients"
+                  placeholder="Search ingredients"
+                  value={ingSearch}
+                  onChange={(e) => setIngSearch(e.target.value)}
+                  className={`${field} mb-3`}
+                />
+                {shownIngredients.length === 0 ? (
+                  <p className="text-sm text-muted">No ingredient matches “{ingSearch}”.</p>
+                ) : (
+                  <div className="flex flex-wrap gap-3">
+                    {shownIngredients.map((ing) => {
+                      const selected = ing.id in recipe
+                      return (
+                        <button
+                          key={ing.id}
+                          type="button"
+                          title={ing.name}
+                          aria-pressed={selected}
+                          onClick={() => toggleIngredient(ing.id)}
+                          className="group flex w-16 flex-col items-center gap-1 text-[11px] text-muted transition-transform active:scale-95"
+                        >
+                          <span
+                            className={`flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-extrabold transition-colors ${
+                              selected
+                                ? 'border-2 border-brand bg-peach text-[#b23b06] group-hover:brightness-95'
+                                : 'border border-[#d9dee7] bg-white text-muted group-hover:border-brand group-hover:text-navy'
+                            }`}
+                          >
+                            {ing.name.slice(0, 2)}
+                          </span>
+                          <span className="w-full truncate text-center">{ing.name}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+                {Object.keys(recipe).length > 0 && (
+                  <p className="mt-2 text-xs text-muted">{Object.keys(recipe).length} selected</p>
+                )}
+              </>
             )}
           </div>
 
