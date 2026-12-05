@@ -65,7 +65,7 @@ export default function Login({ onRequestStart, onRequestFailed, onSuccessAnimat
   }
 
   return (
-    <div className="min-h-screen bg-[#FFF8ED]">
+    <div className="login-light min-h-screen bg-[#FFF8ED]">
       <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#FFF8ED] text-[#102C4A]">
         {/* Photo, right side only. The mask lives on this static wrapper; only the inner track moves. */}
         <div
