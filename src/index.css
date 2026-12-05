@@ -199,7 +199,11 @@ html.dark {
   --color-ink: #f1f5f9;
 }
 
-html.dark .bg-white {
+html.dark .bg-white,
+html.dark .sm\:bg-white,
+html.dark .md\:bg-white,
+html.dark .lg\:bg-white,
+html.dark .xl\:bg-white {
   background-color: #101f31;
 }
 
