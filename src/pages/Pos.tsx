@@ -191,9 +191,9 @@ export default function Pos() {
         <aside
           className={`${
             cartOpen
-              ? 'fixed inset-0 z-40 flex flex-col gap-4 overflow-hidden bg-white pt-6'
+              ? 'fixed inset-0 z-40 flex flex-col gap-4 overflow-hidden pt-6'
               : 'hidden'
-          } lg:sticky lg:top-8 lg:flex lg:h-[calc(100vh-4rem)] lg:flex-col lg:gap-4 lg:overflow-hidden lg:rounded-[20px] lg:bg-white lg:pt-6 lg:shadow-[0_4px_24px_rgba(20,20,31,0.06)]`}
+          } bg-white lg:sticky lg:top-8 lg:flex lg:h-[calc(100vh-4rem)] lg:flex-col lg:gap-4 lg:overflow-hidden lg:rounded-[20px] lg:pt-6 lg:shadow-[0_4px_24px_rgba(20,20,31,0.06)]`}
         >
           <div className="flex items-center justify-between px-6">
             <h2 className="text-lg font-extrabold">Current order</h2>
