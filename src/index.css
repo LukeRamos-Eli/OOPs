@@ -186,3 +186,96 @@
   box-shadow: 0 0 0 1000px #ffffff inset;
   transition: background-color 9999s ease-in-out 0s;
 }
+
+/* Dark mode theme overrides */
+html.dark {
+  color-scheme: dark;
+  color: #f1f5f9;
+  --color-page: #0b1623;
+  --color-field: #16263a;
+  --color-muted: #93a7be;
+  --color-brand-dark: #ffb52e;
+  --color-peach: #332512;
+  --color-ink: #f1f5f9;
+}
+
+html.dark .bg-white {
+  background-color: #101f31;
+}
+
+html.dark .text-navy {
+  color: #f1f5f9;
+}
+
+html.dark .bg-brand.text-navy,
+html.dark .bg-brand .text-navy {
+  color: #062849;
+}
+
+html.dark .text-\[\#32343e\],
+html.dark .text-\[\#3f4350\] {
+  color: #cbd5e1;
+}
+
+html.dark .text-\[\#b23b06\] {
+  color: #ffb52e;
+}
+
+html.dark .text-\[\#8a2f04\] {
+  color: #ffd07a;
+}
+
+html.dark .text-\[\#17663a\] {
+  color: #6ee7b7;
+}
+
+html.dark .bg-\[\#e3f5ea\] {
+  background-color: rgba(16, 185, 129, 0.16);
+}
+
+html.dark .bg-\[\#e7eaf0\] {
+  background-color: #1e293b;
+}
+
+html.dark .text-red-700 {
+  color: #fca5a5;
+}
+
+html.dark .hover\:text-red-900:hover {
+  color: #fecaca;
+}
+
+html.dark .border-\[\#e3e7ee\],
+html.dark .border-\[\#eef1f5\],
+html.dark .border-\[\#d9dee7\] {
+  border-color: #1f334a;
+}
+
+html.dark .hover\:bg-\[\#f0f2f5\]:hover {
+  background-color: #1a2d44;
+}
+
+html.dark .active\:bg-\[\#e3e7ee\]:active {
+  background-color: #233b57;
+}
+
+html.dark .refresh-button:hover:not(:disabled) {
+  background-color: #1a2d44;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .refresh-button:active:not(:disabled) {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+html.dark .skeleton {
+  background-color: #16263a;
+}
+
+html.dark .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+}
+
+html.dark .login-light .bg-white {
+  background-color: #ffffff;
+}

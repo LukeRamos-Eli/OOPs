@@ -1,13 +1,15 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import {
   ChartNoAxesCombined,
   ChevronDown,
   LayoutDashboard,
   LogOut,
+  Moon,
   Package,
   ReceiptText,
   Store,
+  Sun,
   User,
   Users,
   Utensils,
@@ -15,6 +17,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
+import { useTheme } from '../lib/theme'
 
 const nav: { label: string; to: string; icon: LucideIcon; adminOnly?: boolean }[] = [
   { label: 'POS', to: '/pos', icon: Store },
@@ -68,8 +71,30 @@ function SidebarDecor() {
 
 export default function Layout({ children }: { children: ReactNode }) {
   const { session, role } = useAuth()
+  const { theme, toggle } = useTheme()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [confirmLogout, setConfirmLogout] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
   const links = nav.filter((n) => !n.adminOnly || role === 'admin')
+
+  useEffect(() => {
+    if (!confirmLogout) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !signingOut) setConfirmLogout(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [confirmLogout, signingOut])
+
+  async function handleLogout() {
+    setSigningOut(true)
+    try {
+      await supabase.auth.signOut()
+    } finally {
+      setSigningOut(false)
+      setConfirmLogout(false)
+    }
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-page lg:h-screen lg:flex-row">
@@ -77,23 +102,35 @@ export default function Layout({ children }: { children: ReactNode }) {
        <div className="flex items-center">
   <img src="/kapos-logo-light.png" alt="KaPOS" className="block h-10 w-auto select-none sm:h-11" />
 </div>
-        <button
-          type="button"
-          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((o) => !o)}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 text-white transition-all hover:bg-white/10 active:bg-white/15 active:scale-95"
-        >
-          {menuOpen ? (
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
-            </svg>
-          )}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={theme === 'dark'}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            onClick={toggle}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 text-white transition-all hover:bg-white/10 active:bg-white/15 active:scale-95"
+          >
+            {theme === 'dark' ? <Sun size={18} strokeWidth={2.2} aria-hidden="true" /> : <Moon size={18} strokeWidth={2.2} aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((o) => !o)}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 text-white transition-all hover:bg-white/10 active:bg-white/15 active:scale-95"
+          >
+            {menuOpen ? (
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            )}
+          </button>
+        </div>
       </header>
 
       {menuOpen && (
@@ -147,7 +184,36 @@ export default function Layout({ children }: { children: ReactNode }) {
           </div>
           <button
             type="button"
-            onClick={() => supabase.auth.signOut()}
+            role="switch"
+            aria-checked={theme === 'dark'}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            onClick={toggle}
+            className="flex h-11 items-center justify-between rounded-2xl border border-white/15 bg-white/5 px-3.5 text-sm font-semibold text-white transition-all hover:bg-white/10 active:bg-white/15 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            <span className="flex items-center gap-2.5">
+              {theme === 'dark' ? (
+                <Moon size={17} strokeWidth={2} aria-hidden="true" className="text-brand" />
+              ) : (
+                <Sun size={17} strokeWidth={2} aria-hidden="true" className="text-brand" />
+              )}
+              {theme === 'dark' ? 'Dark mode' : 'Light mode'}
+            </span>
+            <span
+              aria-hidden="true"
+              className={`flex h-6 w-10 items-center rounded-full p-0.5 transition-colors ${
+                theme === 'dark' ? 'bg-brand' : 'bg-white/25'
+              }`}
+            >
+              <span
+                className={`h-5 w-5 rounded-full shadow-sm transition-transform ${
+                  theme === 'dark' ? 'translate-x-4 bg-[#062849]' : 'translate-x-0 bg-[#ffffff]'
+                }`}
+              />
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmLogout(true)}
             className="flex h-12 items-center justify-center gap-2.5 rounded-2xl border-2 border-[#2f5f9e] text-sm font-semibold text-white transition-all hover:bg-white/10 active:bg-white/15 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <LogOut size={18} strokeWidth={2} aria-hidden="true" />
@@ -157,6 +223,54 @@ export default function Layout({ children }: { children: ReactNode }) {
       </aside>
 
       <main className="min-w-0 flex-1 lg:overflow-y-auto">{children}</main>
+
+      {confirmLogout && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="logout-confirm-title"
+          onClick={() => !signingOut && setConfirmLogout(false)}
+          className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="modal-panel flex w-full max-w-sm flex-col gap-4 rounded-3xl bg-white p-6 shadow-xl"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-peach text-[#b23b06]">
+                <LogOut size={20} strokeWidth={2.2} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 id="logout-confirm-title" className="text-lg font-extrabold text-navy">
+                  Log out of KaPOS?
+                </h2>
+                <p className="text-sm text-muted">
+                  You will need to sign in again to continue.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setConfirmLogout(false)}
+                disabled={signingOut}
+                className="h-12 flex-1 rounded-xl border border-[#d9dee7] font-semibold text-navy transition-all hover:bg-[#f0f2f5] active:bg-[#e3e7ee] active:scale-[0.97] disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={signingOut}
+                className="h-12 flex-1 rounded-xl bg-brand text-sm font-extrabold uppercase tracking-wider text-navy transition-all hover:brightness-110 active:brightness-90 active:scale-[0.97] disabled:opacity-60"
+              >
+                {signingOut ? 'Logging out…' : 'Log out'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
