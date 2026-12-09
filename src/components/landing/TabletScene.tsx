@@ -229,7 +229,7 @@ function makePizza() {
   const crust = mesh(new THREE.CapsuleGeometry(0.06, 0.74, 6, 12), mat(0xd9892b), [0, 0.46, 0])
   crust.rotation.z = Math.PI / 2
   g.add(crust)
-  for (const [x, y] of [[0, 0.16], [-0.15, -0.14], [0.16, -0.12]]) {
+  for (const [x, y] of [[0, 0.16], [-0.15, -0.14], [0.16, -0.12]] as [number, number][]) {
     const pep = mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 18), mat(0xb23a2a), [x, y, 0.065])
     pep.rotation.x = Math.PI / 2
     g.add(pep)
@@ -698,7 +698,7 @@ export default function TabletScene({ timeRef }: { timeRef: MutableRefObject<num
     plantA.position.set(4.3, 0, -1.8)
     scene.add(plantA)
     const plantB = makePlant(1.2)
-    plantB.position.set(-5.4, 0, 1.0)
+    plantB.position.set(5.6, 0, -0.4)
     scene.add(plantB)
 
     // ---------- Floating dust ----------
