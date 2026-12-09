@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -11,6 +11,8 @@ import MenuManagement from './pages/admin/MenuManagement'
 import Inventory from './pages/admin/Inventory'
 import Reports from './pages/admin/Reports'
 import Users from './pages/admin/Users'
+
+const LandingTablet = lazy(() => import('./pages/LandingTablet'))
 
 function Home() {
   const { session, role, loading } = useAuth()
@@ -47,6 +49,17 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<LoginRoute />} />
+
+          {/* Public "how it works" page: no login needed */}
+          <Route
+            path="/how-it-works"
+            element={
+              <Suspense fallback={<div className="min-h-screen bg-navy" />}>
+                <LandingTablet />
+              </Suspense>
+            }
+          />
+
           <Route element={<ProtectedRoute allow={['admin', 'cashier']} />}>
             <Route path="/pos" element={<Pos />} />
             <Route path="/transactions" element={<Transactions />} />
