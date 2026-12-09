@@ -20,13 +20,13 @@ import { supabase } from '../lib/supabase'
 import { useTheme } from '../lib/theme'
 
 const nav: { label: string; to: string; icon: LucideIcon; adminOnly?: boolean }[] = [
-  { label: 'POS', to: '/pos', icon: Store },
-  { label: 'Transactions', to: '/transactions', icon: ReceiptText },
-  { label: 'Menu', to: '/admin/menu', icon: Utensils, adminOnly: true },
-  { label: 'Inventory', to: '/admin/inventory', icon: Package, adminOnly: true },
   { label: 'Dashboard', to: '/admin', icon: LayoutDashboard, adminOnly: true },
   { label: 'Reports', to: '/admin/reports', icon: ChartNoAxesCombined, adminOnly: true },
   { label: 'Users', to: '/admin/users', icon: Users, adminOnly: true },
+  { label: 'Inventory', to: '/admin/inventory', icon: Package, adminOnly: true },
+  { label: 'POS', to: '/pos', icon: Store },
+  { label: 'Transactions', to: '/transactions', icon: ReceiptText },
+  { label: 'Menu', to: '/admin/menu', icon: Utensils, adminOnly: true },
 ]
 
 const base =
