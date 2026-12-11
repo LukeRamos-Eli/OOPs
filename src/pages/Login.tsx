@@ -2,16 +2,20 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type K
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 
+// The photo fades into the cream background as it goes left (alpha mask)
+const fade = 'linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 24%, rgba(0,0,0,.9) 58%, #000 100%)'
 // Soft navy tint (top/bottom) so the photo sits in the KaPOS palette
 const shade =
-  'linear-gradient(180deg, rgba(6,40,73,.30) 0%, rgba(6,40,73,0) 30%, rgba(6,40,73,0) 55%, rgba(6,40,73,.55) 100%)'
+  'linear-gradient(180deg, rgba(6,40,73,.28) 0%, rgba(6,40,73,0) 32%, rgba(6,40,73,0) 66%, rgba(6,40,73,.34) 100%)'
+// Cream wash across the photo, strongest where it meets the form
+const wash = 'linear-gradient(90deg, rgba(255,248,237,.55) 0%, rgba(255,248,237,.12) 38%, rgba(255,248,237,0) 70%)'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#062849]'
-const navLink = `text-sm font-semibold text-[#062849]/70 transition-colors hover:text-[#062849] sm:text-base ${focusRing}`
+const navLink = `rounded-full bg-white/70 px-4 py-2 text-sm font-bold text-[#062849] shadow-[0_1px_6px_rgba(6,40,73,0.12)] transition-all hover:bg-white hover:shadow-[0_2px_10px_rgba(6,40,73,0.18)] active:scale-[0.97] sm:text-base ${focusRing}`
 
 const fieldBox =
-  'group flex h-16 items-center gap-3 rounded-2xl border-2 border-[#062849]/10 bg-white px-4 transition-[box-shadow,border-color] hover:border-[#062849]/20 focus-within:border-[#FFB52E] focus-within:shadow-[0_0_0_4px_rgba(255,181,46,0.28)]'
-const fieldBoxError = 'border-[#b42318]/60 hover:border-[#b42318]/60'
+  'group flex h-16 items-center gap-3 rounded-2xl bg-white px-4 shadow-[0_2px_10px_rgba(6,40,73,0.08)] transition-shadow hover:shadow-[0_2px_14px_rgba(6,40,73,0.14)] focus-within:shadow-[0_0_0_3px_#FFB52E,0_0_0_7px_rgba(255,181,46,0.28)]'
+const fieldBoxError = 'shadow-[0_0_0_2px_rgba(180,35,24,0.6)] hover:shadow-[0_0_0_2px_rgba(180,35,24,0.6)]'
 const fieldIcon = 'h-5 w-5 flex-none text-[#062849]/45 transition-colors group-focus-within:text-[#062849]'
 const fieldLabel = 'block text-xs leading-none text-[#102C4A]/60 group-focus-within:text-[#062849]'
 const fieldInput =
@@ -65,6 +69,80 @@ function ReceiptRow({ label, value, strong = false }: { label: string; value: st
   )
 }
 
+type ReceiptData = {
+  order: string
+  kind: string
+  items: [string, string][]
+  total: string
+  cash: string
+  change: string
+}
+
+const RECEIPTS: ReceiptData[] = [
+  {
+    order: '#22',
+    kind: 'Dine-in',
+    items: [
+      ['1 × Slice Pizza', '₱38.00'],
+      ['1 × Cappuccino', '₱65.00'],
+    ],
+    total: '₱103.00',
+    cash: '₱200.00',
+    change: '₱97.00',
+  },
+  {
+    order: '#23',
+    kind: 'Takeout',
+    items: [
+      ['1 × French Fries', '₱45.00'],
+      ['1 × Hotsilog', '₱85.00'],
+    ],
+    total: '₱130.00',
+    cash: '₱150.00',
+    change: '₱20.00',
+  },
+  {
+    order: '#24',
+    kind: 'Dine-in',
+    items: [
+      ['2 × Cappuccino', '₱130.00'],
+      ['1 × Slice Pizza', '₱38.00'],
+    ],
+    total: '₱168.00',
+    cash: '₱200.00',
+    change: '₱32.00',
+  },
+]
+
+// Where each receipt sits over the photo (desktop). Later ones overlap earlier ones.
+const receiptSpots = ['right-[7%] top-[10%] rotate-3', 'right-[26%] top-[35%] -rotate-2', 'right-[10%] bottom-[9%] rotate-1']
+
+function Receipt({ data }: { data: ReceiptData }) {
+  return (
+    <div className="w-56 rounded-2xl bg-[#FBFAF6] p-4 text-[#14141f] shadow-[0_24px_60px_rgba(6,40,73,0.35)]">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-extrabold">KaPOS</span>
+        <span className="rounded-full bg-[#22c55e]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#15803d]">Paid</span>
+      </div>
+      <p className="mt-1 font-mono text-[11px] text-[#14141f]/60">
+        Order {data.order} · {data.kind}
+      </p>
+      <div className="my-2.5 border-t border-dashed border-[#14141f]/30" />
+      <dl className="space-y-1 font-mono text-[11px]">
+        {data.items.map(([label, value]) => (
+          <ReceiptRow key={label} label={label} value={value} />
+        ))}
+      </dl>
+      <div className="my-2.5 border-t border-dashed border-[#14141f]/30" />
+      <dl className="space-y-1 font-mono text-[11px]">
+        <ReceiptRow label="Total" value={data.total} strong />
+        <ReceiptRow label="Cash" value={data.cash} />
+        <ReceiptRow label="Change" value={data.change} />
+      </dl>
+    </div>
+  )
+}
+
 type LoginProps = {
   onRequestStart: () => void
   onRequestFailed: () => void
@@ -88,6 +166,15 @@ export default function Login({ onRequestStart, onRequestFailed, onSuccessAnimat
     },
     []
   )
+
+  useEffect(() => {
+    if (!helpOpen) return
+    const onKey = (e: { key: string }) => {
+      if (e.key === 'Escape') setHelpOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [helpOpen])
 
   function fail(message: string) {
     setError(message)
@@ -128,14 +215,24 @@ export default function Login({ onRequestStart, onRequestFailed, onSuccessAnimat
     <div className="login-light min-h-dvh bg-[#FFF8ED] text-[#102C4A]">
       <style>{motionCss}</style>
 
-      <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-        {/* Left: header, form, footer */}
-        <div className="flex min-h-dvh flex-col">
-          <header className="flex items-center justify-between px-6 pt-6 sm:px-12 sm:pt-9 lg:px-16">
+      <div className="relative min-h-dvh overflow-hidden">
+        {/* Photo, right side only (desktop). The mask lives on this static wrapper; only the inner track moves. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 right-0 hidden w-[63%] overflow-hidden lg:block"
+          style={{ WebkitMaskImage: fade, maskImage: fade }}
+        >
+          <PhotoTrack />
+          <div className="absolute inset-0" style={{ background: wash }} />
+        </div>
+
+        {/* Header, form, footer */}
+        <div className="relative z-10 flex min-h-dvh flex-col">
+          <header className="flex flex-wrap items-center gap-x-8 gap-y-3 px-6 pt-6 sm:px-12 sm:pt-9 lg:px-16">
             <Link to="/" aria-label="KaPOS home" className={`flex items-center ${focusRing}`}>
-              <img src="/kapos-logo.png" alt="KaPOS" className="h-auto w-28 select-none sm:w-36 lg:w-40" />
+              <img src="/kapos-logo.png" alt="KaPOS" className="h-auto w-32 select-none sm:w-44 lg:w-52 xl:w-56" />
             </Link>
-            <nav aria-label="Login page" className="flex items-center gap-6">
+            <nav aria-label="Login page" className="flex items-center gap-2 sm:gap-3">
               <Link to="/how-it-works" className={navLink}>
                 How it works
               </Link>
@@ -302,31 +399,19 @@ export default function Login({ onRequestStart, onRequestFailed, onSuccessAnimat
           </footer>
         </div>
 
-        {/* Right (desktop): framed photo with a receipt floating over its edge */}
-        <aside aria-hidden="true" className="relative hidden p-4 lg:flex">
-          <div className="relative flex-1 overflow-hidden rounded-[2rem]">
-            <PhotoTrack />
-          </div>
-
-          <div className="kl-float pointer-events-none absolute -left-6 bottom-16 w-60 rounded-2xl bg-[#FBFAF6] p-5 text-[#14141f] shadow-[0_24px_60px_rgba(6,40,73,0.35)]">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-extrabold">KaPOS</span>
-              <span className="rounded-full bg-[#22c55e]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#15803d]">Paid</span>
+        {/* Receipts floating over the photo (desktop) */}
+        {RECEIPTS.map((data, i) => (
+          <div
+            key={data.order}
+            aria-hidden="true"
+            className={`pointer-events-none absolute z-[5] hidden lg:block ${receiptSpots[i] ?? ''}`}
+          >
+            <div className="kl-float" style={{ animationDelay: `${-i * 2.3}s` }}>
+              <Receipt data={data} />
             </div>
-            <p className="mt-1 font-mono text-[11px] text-[#14141f]/60">Order #22 · Dine-in</p>
-            <div className="my-3 border-t border-dashed border-[#14141f]/30" />
-            <dl className="space-y-1.5 font-mono text-xs">
-              <ReceiptRow label="1 × Slice Pizza" value="₱38.00" />
-              <ReceiptRow label="1 × Cappuccino" value="₱65.00" />
-            </dl>
-            <div className="my-3 border-t border-dashed border-[#14141f]/30" />
-            <dl className="space-y-1.5 font-mono text-xs">
-              <ReceiptRow label="Total" value="₱103.00" strong />
-              <ReceiptRow label="Cash" value="₱200.00" />
-              <ReceiptRow label="Change" value="₱97.00" />
-            </dl>
           </div>
-        </aside>
+        ))}
+
       </div>
     </div>
   )
