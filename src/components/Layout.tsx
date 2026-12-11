@@ -2,7 +2,6 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import {
   ChartNoAxesCombined,
-  ChevronDown,
   LayoutDashboard,
   LogOut,
   Moon,
@@ -172,15 +171,19 @@ export default function Layout({ children }: { children: ReactNode }) {
         )}
 
         <div className="relative z-10 mt-auto flex flex-col gap-4 px-1 pt-6">
+          <p className="px-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#E6EFF7]/60">
+            Account
+          </p>
           <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-[#9aa8b8]">
               <User size={28} strokeWidth={2} fill="currentColor" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1 text-xs">
-              <p className="truncate text-sm font-bold text-white">{session?.user.email}</p>
+              <p className="text-xs font-bold leading-tight text-white [overflow-wrap:anywhere]">
+                {session?.user.email}
+              </p>
               <p className="capitalize text-[#E6EFF7]/70">{role}</p>
             </div>
-            <ChevronDown size={18} strokeWidth={2.25} aria-hidden="true" className="shrink-0 text-white" />
           </div>
           <button
             type="button"
